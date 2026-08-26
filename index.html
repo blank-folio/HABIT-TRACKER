@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>습관 트래커</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="습관 트래커">
+<meta name="theme-color" content="#FAF8F3">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FAF8F3'/%3E%3Ccircle cx='32' cy='50' r='14' fill='%23B7E4C7'/%3E%3Ccircle cx='68' cy='32' r='14' fill='%23A9D6F5'/%3E%3Ccircle cx='68' cy='68' r='14' fill='%23F5C6C6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FAF8F3;
+    --card: #FFFFFF;
+    --ink: #2E2B26;
+    --ink-soft: #706A5E;
+    --ink-faint: #A79F8F;
+    --line: #E9E3D8;
+    --accent: #6E8F72;
+    --accent-soft: #E4EDE2;
+    --danger: #C96A5A;
+    --radius-lg: 20px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app{
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+  .title{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+  }
+  .subtitle{
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 24px;
+  }
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .habit-header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 14px;
+  }
+  .habit-header h2{
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+  }
+  .add-btn{
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .add-btn:hover{ opacity: 0.85; }
+  .add-btn:disabled{
+    background: var(--line);
+    color: var(--ink-faint);
+    cursor: not-allowed;
+  }
+  .habit-row{
+    display:flex; align-items:center; gap:10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .habit-row:last-child{ border-bottom: none; }
+  .dot{
+    width: 12px; height: 12px; border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: none;
+  }
+  .habit-name{
+    flex: 1;
+    font-size: 14px;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-family: inherit;
+    padding: 2px 0;
+    min-width: 0;
+  }
+  .habit-name:focus{ outline: none; border-bottom: 1px solid var(--accent); }
+  .habit-stats{
+    font-size: 11px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+  .habit-del{
+    border: none; background: none; cursor: pointer;
+    color: var(--ink-faint);
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .habit-del:hover{ color: var(--danger); }
+  .empty-hint{
+    font-size: 12px; color: var(--ink-faint);
+    text-align: center; padding: 10px 0;
+  }
+  .cal-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 14px;
+  }
+  .cal-nav .month-label{
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .nav-btns{ display:flex; gap: 4px; }
+  .nav-btns button{
+    border: 1px solid var(--line);
+    background: var(--card);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink-soft);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .nav-btns button:hover{ background: var(--accent-soft); border-color: var(--accent); }
+  .weekdays{
+    display:grid; grid-template-columns: repeat(7,1fr);
+    gap: 6px; margin-bottom: 6px;
+  }
+  .weekdays span{
+    text-align:center; font-size: 11px; color: var(--ink-faint);
+  }
+  .grid{
+    display:grid; grid-template-columns: repeat(7,1fr);
+    gap: 6px;
+  }
+  .day{
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 12px;
+    cursor: pointer;
+    overflow: hidden;
+    background: var(--card);
+    color: var(--ink-soft);
+    transition: transform .1s;
+  }
+  .day.empty{ visibility: hidden; cursor: default; }
+  .day:hover{ border-color: var(--accent); }
+  .day.today{ box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .day-num{ position: relative; z-index: 2; font-weight: 500; }
+  .day-fill{ position: absolute; inset: 0; z-index: 1; }
+  .legend-note{
+    font-size: 11px; color: var(--ink-faint);
+    margin-top: 12px; line-height: 1.6;
+  }
+  .modal-overlay{
+    position: fixed; inset: 0;
+    background: rgba(46,43,38,0.35);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index: 50;
+  }
+  .modal-overlay.centered{ align-items:center; }
+  .modal{
+    background: var(--card);
+    width: 100%; max-width: 460px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 22px 20px 28px;
+  }
+  .modal-overlay.centered .modal{
+    border-radius: var(--radius-lg);
+    max-width: 320px;
+  }
+  .modal h3{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin: 0 0 16px;
+  }
+  .check-row{
+    display:flex; align-items:center; gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .check-row:last-child{ border-bottom: none; }
+  .check-box{
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--line);
+    flex-shrink: 0;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 12px;
+    color: #fff;
+  }
+  .modal-close{
+    display:block; margin: 18px auto 0;
+    border: none; background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13px; font-weight: 500;
+    padding: 10px 20px; border-radius: 999px;
+    cursor: pointer;
+  }
+  .color-grid{
+    display:grid; grid-template-columns: repeat(5,1fr);
+    gap: 10px; margin: 4px 0 18px;
+  }
+  .color-swatch{
+    width: 100%; aspect-ratio: 1; border-radius: 50%;
+    border: 2px solid transparent; cursor: pointer;
+  }
+  .color-swatch.selected{ border-color: var(--ink); }
+  .field-label{
+    font-size: 11px; color: var(--ink-faint); margin: 0 0 6px;
+  }
+  input[type=text].modal-input{
+    width: 100%; font-size: 14px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    font-family: inherit; margin-bottom: 18px;
+    background: var(--bg);
+  }
+  input[type=text].modal-input:focus{ outline: none; border-color: var(--accent); }
+  .modal-actions{ display:flex; gap: 8px; }
+  .modal-actions button{
+    flex:1; border: none; padding: 11px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit;
+  }
+  .btn-primary{ background: var(--accent); color: #fff; }
+  .btn-ghost{ background: var(--line); color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="app">
+  <p class="title">습관 트래커</p>
+  <p class="subtitle" id="subtitle">매일 조금씩, 색으로 채워가는 한 달</p>
+
+  <div class="card">
+    <div class="habit-header">
+      <h2>이달의 습관</h2>
+      <button class="add-btn" id="addHabitBtn">+ 습관 추가</button>
+    </div>
+    <div id="habitList"></div>
+    <p class="empty-hint" id="emptyHint" style="display:none;">아직 등록한 습관이 없어요. 위 버튼으로 최대 5개까지 추가할 수 있어요.</p>
+  </div>
+
+  <div class="card">
+    <div class="cal-nav">
+      <span class="month-label" id="monthLabel"></span>
+      <div class="nav-btns">
+        <button id="prevMonth">‹</button>
+        <button id="nextMonth">›</button>
+      </div>
+    </div>
+    <div class="weekdays">
+      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div class="grid" id="calGrid"></div>
+    <p class="legend-note">날짜를 탭해서 그날 실천한 습관을 체크하세요. 여러 개를 체크하면 칸이 색으로 나뉘어 표시돼요.</p>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+const PASTELS = ['#B7E4C7','#A9D6F5','#F5C6C6','#FBE3B2','#D9C7F0'];
+const PASTEL_DARK = {
+  '#B7E4C7':'#2F5C3F', '#A9D6F5':'#2C5A80', '#F5C6C6':'#8A3F3F',
+  '#FBE3B2':'#8A6A22', '#D9C7F0':'#5C4A80'
+};
+
+let state = { habits: [], checks: {} };
+let viewYear, viewMonth; // month: 0-11
+let editingHabitId = null;
+
+const today = new Date();
+
+const STORAGE_KEY = 'habit-tracker-data';
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+    }
+  }catch(e){
+    console.error('불러오기 실패', e);
+    state = { habits: [], checks: {} };
+  }
+}
+async function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error('저장 실패', e);
+  }
+}
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function dateKey(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+
+function nextColor(){
+  const used = state.habits.map(h=>h.color);
+  const free = PASTELS.find(c => !used.includes(c));
+  return free || PASTELS[state.habits.length % PASTELS.length];
+}
+
+function renderHabitList(){
+  const list = document.getElementById('habitList');
+  const emptyHint = document.getElementById('emptyHint');
+  list.innerHTML = '';
+  emptyHint.style.display = state.habits.length === 0 ? 'block' : 'none';
+
+  state.habits.forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.style.background = h.color;
+    dot.title = '색상 변경';
+    dot.onclick = () => openColorPicker(h.id);
+
+    const nameInput = document.createElement('input');
+    nameInput.className = 'habit-name';
+    nameInput.type = 'text';
+    nameInput.value = h.name;
+    nameInput.onchange = () => { h.name = nameInput.value.trim() || h.name; saveState(); };
+
+    const stats = document.createElement('span');
+    stats.className = 'habit-stats';
+    stats.textContent = `${completionRate(h.id)}% · ${streak(h.id)}일 연속`;
+
+    const del = document.createElement('button');
+    del.className = 'habit-del';
+    del.textContent = '×';
+    del.title = '삭제';
+    del.onclick = () => deleteHabit(h.id);
+
+    row.appendChild(dot);
+    row.appendChild(nameInput);
+    row.appendChild(stats);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+
+  document.getElementById('addHabitBtn').disabled = state.habits.length >= 5;
+}
+
+function completionRate(habitId){
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  let count = 0;
+  for(let d=1; d<=daysInMonth; d++){
+    const k = dateKey(viewYear, viewMonth, d);
+    if(state.checks[k] && state.checks[k].includes(habitId)) count++;
+  }
+  return Math.round((count/daysInMonth)*100);
+}
+
+function streak(habitId){
+  let count = 0;
+  let cursor = new Date();
+  while(true){
+    const k = dateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+    if(state.checks[k] && state.checks[k].includes(habitId)){
+      count++;
+      cursor.setDate(cursor.getDate()-1);
+    } else break;
+  }
+  return count;
+}
+
+function deleteHabit(id){
+  state.habits = state.habits.filter(h => h.id !== id);
+  Object.keys(state.checks).forEach(k => {
+    state.checks[k] = state.checks[k].filter(hid => hid !== id);
+  });
+  saveState();
+  renderAll();
+}
+
+function addHabit(){
+  if(state.habits.length >= 5) return;
+  const id = 'h' + Date.now();
+  state.habits.push({ id, name: '새 습관', color: nextColor() });
+  saveState();
+  renderAll();
+}
+
+function openColorPicker(habitId){
+  editingHabitId = habitId;
+  const habit = state.habits.find(h=>h.id===habitId);
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = '';
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay centered';
+  overlay.onclick = (e)=>{ if(e.target===overlay) closeModal(); };
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<h3>색상 선택</h3><p class="field-label">${habit.name}</p>`;
+  const grid = document.createElement('div');
+  grid.className = 'color-grid';
+  PASTELS.forEach(c => {
+    const sw = document.createElement('button');
+    sw.className = 'color-swatch' + (c===habit.color ? ' selected' : '');
+    sw.style.background = c;
+    sw.onclick = () => { habit.color = c; saveState(); closeModal(); renderAll(); };
+    grid.appendChild(sw);
+  });
+  modal.appendChild(grid);
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'modal-close';
+  closeBtn.textContent = '닫기';
+  closeBtn.onclick = closeModal;
+  modal.appendChild(closeBtn);
+  overlay.appendChild(modal);
+  root.appendChild(overlay);
+}
+
+function closeModal(){
+  document.getElementById('modalRoot').innerHTML = '';
+}
+
+function clipPathsFor(n){
+  if(n===1) return [ 'polygon(0 0,100% 0,100% 100%,0 100%)' ];
+  if(n===2) return [
+    'polygon(0 0,50% 0,50% 100%,0 100%)',
+    'polygon(50% 0,100% 0,100% 100%,50% 100%)'
+  ];
+  if(n===3) return [
+    'polygon(0 0,50% 0,0 100%)',
+    'polygon(50% 0,100% 0,100% 100%,50% 100%)',
+    'polygon(0 0,50% 0,50% 100%,0 100%,0 100%)'.replace('','') // fallback unused
+  ];
+  return [];
+}
+
+function renderDayFill(container, checkedIds){
+  container.innerHTML = '';
+  const colors = checkedIds.map(id => (state.habits.find(h=>h.id===id)||{}).color).filter(Boolean);
+  const n = colors.length;
+  if(n===0) return;
+  if(n===1){
+    const el = document.createElement('div');
+    el.className = 'day-fill';
+    el.style.background = colors[0];
+    container.appendChild(el);
+    return;
+  }
+  if(n===2){
+    const paths = [
+      'polygon(0 0,50% 0,50% 100%,0 100%)',
+      'polygon(50% 0,100% 0,100% 100%,50% 100%)'
+    ];
+    colors.forEach((c,i)=>{
+      const el = document.createElement('div');
+      el.className = 'day-fill';
+      el.style.background = c;
+      el.style.clipPath = paths[i];
+      container.appendChild(el);
+    });
+    return;
+  }
+  if(n===3){
+    const paths = [
+      'polygon(0 0,50% 100%,0 100%)',
+      'polygon(0 0,100% 0,50% 100%)',
+      'polygon(100% 0,100% 100%,50% 100%)'
+    ];
+    colors.forEach((c,i)=>{
+      const el = document.createElement('div');
+      el.className = 'day-fill';
+      el.style.background = c;
+      el.style.clipPath = paths[i];
+      container.appendChild(el);
+    });
+    return;
+  }
+  // 4+: 2x2 grid quadrants, extra colors wrap/reuse last quadrant blended not needed since max habits = 5
+  const quadPaths = [
+    'polygon(0 0,50% 0,50% 50%,0 50%)',
+    'polygon(50% 0,100% 0,100% 50%,50% 50%)',
+    'polygon(0 50%,50% 50%,50% 100%,0 100%)',
+    'polygon(50% 50%,100% 50%,100% 100%,50% 100%)'
+  ];
+  colors.slice(0,4).forEach((c,i)=>{
+    const el = document.createElement('div');
+    el.className = 'day-fill';
+    el.style.background = c;
+    el.style.clipPath = quadPaths[i];
+    container.appendChild(el);
+  });
+}
+
+function renderCalendar(){
+  document.getElementById('monthLabel').textContent = `${viewYear}년 ${viewMonth+1}월`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+
+  for(let i=0;i<firstDay;i++){
+    const empty = document.createElement('div');
+    empty.className = 'day empty';
+    grid.appendChild(empty);
+  }
+
+  for(let d=1; d<=daysInMonth; d++){
+    const cell = document.createElement('div');
+    cell.className = 'day';
+    const isToday = viewYear===today.getFullYear() && viewMonth===today.getMonth() && d===today.getDate();
+    if(isToday) cell.classList.add('today');
+
+    const fillWrap = document.createElement('div');
+    fillWrap.style.position='absolute'; fillWrap.style.inset='0';
+    const k = dateKey(viewYear, viewMonth, d);
+    const checkedIds = state.checks[k] || [];
+    renderDayFill(fillWrap, checkedIds);
+    cell.appendChild(fillWrap);
+
+    const num = document.createElement('span');
+    num.className = 'day-num';
+    num.textContent = d;
+    if(checkedIds.length > 0) num.style.color = '#fff';
+    cell.appendChild(num);
+
+    cell.onclick = () => openDayModal(viewYear, viewMonth, d);
+    grid.appendChild(cell);
+  }
+}
+
+function openDayModal(y,m,d){
+  if(state.habits.length===0){
+    addHabit();
+  }
+  const k = dateKey(y,m,d);
+  const checked = new Set(state.checks[k] || []);
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = '';
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.onclick = (e)=>{ if(e.target===overlay) closeModal(); };
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  const h3 = document.createElement('h3');
+  h3.textContent = `${m+1}월 ${d}일`;
+  modal.appendChild(h3);
+
+  state.habits.forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'check-row';
+    const box = document.createElement('span');
+    box.className = 'check-box';
+    const isChecked = checked.has(h.id);
+    box.style.background = isChecked ? h.color : 'transparent';
+    box.style.borderColor = isChecked ? h.color : 'var(--line)';
+    box.textContent = isChecked ? '✓' : '';
+    box.style.color = PASTEL_DARK[h.color] || '#fff';
+    const label = document.createElement('span');
+    label.textContent = h.name;
+    row.appendChild(box);
+    row.appendChild(label);
+    row.onclick = () => {
+      if(checked.has(h.id)) checked.delete(h.id); else checked.add(h.id);
+      state.checks[k] = Array.from(checked);
+      saveState();
+      renderCalendar();
+      renderHabitList();
+      const nowChecked = checked.has(h.id);
+      box.style.background = nowChecked ? h.color : 'transparent';
+      box.style.borderColor = nowChecked ? h.color : 'var(--line)';
+      box.textContent = nowChecked ? '✓' : '';
+    };
+    modal.appendChild(row);
+  });
+
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'modal-close';
+  closeBtn.textContent = '닫기';
+  closeBtn.onclick = closeModal;
+  modal.appendChild(closeBtn);
+
+  overlay.appendChild(modal);
+  root.appendChild(overlay);
+}
+
+function renderAll(){
+  renderHabitList();
+  renderCalendar();
+}
+
+document.getElementById('addHabitBtn').onclick = () => { addHabit(); };
+document.getElementById('prevMonth').onclick = () => {
+  viewMonth--; if(viewMonth<0){ viewMonth=11; viewYear--; }
+  renderCalendar(); renderHabitList();
+};
+document.getElementById('nextMonth').onclick = () => {
+  viewMonth++; if(viewMonth>11){ viewMonth=0; viewYear++; }
+  renderCalendar(); renderHabitList();
+};
+
+async function init(){
+  viewYear = today.getFullYear();
+  viewMonth = today.getMonth();
+  await loadState();
+  if(state.habits.length === 0){
+    state.habits = [
+      { id:'h1', name:'운동하기', color: PASTELS[0] },
+      { id:'h2', name:'독서 30분', color: PASTELS[1] },
+      { id:'h3', name:'물 2L 마시기', color: PASTELS[3] }
+    ];
+    await saveState();
+  }
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
